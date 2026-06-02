@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Think Tree</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Markdown <span>↔</span> Visual Graph</p>
+          <h1>Think Tree</h1>
+          <p class="subtitle">把层级 Markdown 笔记整理成可点击的任务树，并实时预览当前节点的 Markdown 内容。</p>
+        </div>
+        <div class="toolbar">
+          <input id="filePathInput" type="text" placeholder="输入 .md 文件路径，例如 C:\Users\Administrator\Desktop\progress.md" />
+          <button id="loadFileButton" class="primary">读取 Markdown</button>
+          <button id="saveFileButton">保存到文件</button>
+          <button id="showMarkdownButton">查看 Markdown</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar panel">
+          <div class="panel-header">
+            <h2>Pages</h2>
+            <button id="addPageButton">新增页</button>
+          </div>
+          <div id="pageList" class="page-list"></div>
+          <div class="panel-note">
+            <p>默认规则：</p>
+            <p>`#` 作为 page，`## / ### / ####` 会继续向右展开成父子节点。</p>
+          </div>
+        </aside>
+
+        <section class="canvas-area panel">
+          <div class="panel-header">
+            <h2 id="canvasTitle">任务树</h2>
+            <div class="canvas-actions">
+              <button id="addRootChildButton">新增一级节点</button>
+              <button id="collapseAllButton">折叠全部</button>
+              <button id="expandAllButton">展开全部</button>
+            </div>
+          </div>
+          <div id="treeCanvas" class="tree-canvas"></div>
+        </section>
+
+        <aside class="detail panel">
+          <div class="panel-header">
+            <div>
+              <h2>节点详情</h2>
+              <span id="selectedPath" class="selected-path">未选择节点</span>
+            </div>
+            <span id="statusMessage" class="status-message">准备就绪</span>
+          </div>
+
+          <label class="field">
+            <span>标题</span>
+            <input id="nodeTitleInput" type="text" placeholder="节点标题" />
+          </label>
+
+          <section class="content-split grow">
+            <label class="field grow">
+              <span>内容</span>
+              <textarea id="nodeContentInput" placeholder="这里写节点的具体内容，右侧会实时渲染 Markdown。"></textarea>
+            </label>
+            <section class="node-preview-panel grow">
+              <div class="panel-header preview-header">
+                <div>
+                  <h3>Markdown 预览</h3>
+                  <p class="field-note">只渲染当前节点的内容，图片会按当前 `.md` 文件所在目录解析。</p>
+                </div>
+              </div>
+              <div id="nodeContentPreview" class="node-content-preview empty"></div>
+            </section>
+          </section>
+
+          <div class="color-panel">
+            <label class="field">
+              <span>节点颜色</span>
+              <select id="nodeColorPresetSelect">
+                <option value="">默认</option>
+                <option value="#4caf50">已完成</option>
+                <option value="#ff9800">进行中</option>
+                <option value="#f44336">阻塞</option>
+                <option value="#2196f3">待开始</option>
+                <option value="#9c27b0">想法</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>自定义颜色</span>
+              <input id="nodeColorInput" type="color" value="#b85c38" />
+            </label>
+          </div>
+
+          <div class="detail-actions">
+            <button id="addChildButton" class="primary">新增子节点</button>
+            <button id="suggestChildrenButton">生成建议子节点</button>
+            <button id="deleteNodeButton" class="danger">删除节点</button>
+          </div>
+
+          <div class="move-panel">
+            <label class="field">
+              <span>移动到</span>
+              <select id="moveTargetSelect"></select>
+            </label>
+            <button id="moveNodeButton">移动当前节点</button>
+            <p id="moveHint" class="field-note">可直接把当前节点移动到另一个 page 顶层，或某个节点下面。</p>
+          </div>
+
+          <div class="detail-hint">
+            <p>中间区域按层级分列展示任务树。</p>
+            <p>同一层节点在同一列，子节点继续向右展开，并自动和父节点连线。</p>
+          </div>
+        </aside>
+      </main>
+
+      <section id="markdownDrawer" class="markdown-drawer hidden">
+        <div class="drawer-header">
+          <div>
+            <h2>Markdown 双向转换</h2>
+            <p>可以先从树生成 Markdown，也可以直接把 Markdown 粘进来反向覆盖树结构。</p>
+          </div>
+          <div class="drawer-actions">
+            <button id="refreshMarkdownButton">从当前树刷新</button>
+            <button id="applyMarkdownButton" class="primary">用 Markdown 覆盖当前树</button>
+            <button id="closeMarkdownButton">关闭</button>
+          </div>
+        </div>
+        <textarea id="markdownEditor" spellcheck="false"></textarea>
+      </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
